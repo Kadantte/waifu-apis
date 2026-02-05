@@ -155,11 +155,15 @@ builder.Services.AddOpenApi(options =>
    options.AddDocumentTransformer((document, context, cancellationToken) =>
     {
         document.Info = new OpenApiInfo { Title = "Waifu API", Version = apiVersion };
-        
-        document.Servers = new List<OpenApiServer>
+
+        // Only add server if basePath is not just "/" to avoid "//path" in docs
+        if (!string.IsNullOrEmpty(basePath) && basePath != "/")
         {
-            new OpenApiServer { Url = basePath }
-        };
+            document.Servers = new List<OpenApiServer>
+            {
+                new OpenApiServer { Url = basePath }
+            };
+        }
 
         IOpenApiSecurityScheme bearerScheme = new OpenApiSecurityScheme
         {
